@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RentEase - Smart Landlord Management</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:wght@600;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0F172A;
+            --primary-light: #1E293B;
+            --accent: #10B981;
+            --accent-dark: #059669;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --bg: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --text: #0F172A;
+            --text-muted: #64748B;
+            --border: #E2E8F0;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: var(--card-bg);
+            box-shadow: 0 0 60px rgba(0,0,0,0.08);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Typography */
+        h1, h2, h3 {
+            font-family: 'Fraunces', serif;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-screen::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, transparent 70%);
+            animation: float 20s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+
+        .login-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--accent);
+            border-radius: 20px;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            box-shadow: 0 20px 40px rgba(16, 185, 129, 0.3);
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .logo h1 {
+            color: white;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.95rem;
+        }
+
+        .login-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--accent);
+            padding: 0.75rem 1rem;
+        }
+
+        .btn-ghost:hover {
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #DC2626;
+        }
+
+        /* Header */
+        .header {
+            padding: 1.5rem;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h2 {
+            font-size: 1.5rem;
+            color: var(--text);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            padding-bottom: 5rem;
+        }
+
+        .greeting {
+            padding: 2rem 1.5rem 1rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+        }
+
+        .greeting h1 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .greeting p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            padding: 1.5rem;
+            margin-top: -2rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--bg);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 1rem;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text);
+            font-family: 'Fraunces', serif;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* Alerts */
+        .alerts-section {
+            padding: 0 1.5rem 1.5rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .alert-card {
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--warning);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: start;
+            gap: 1rem;
+            box-shadow: var(--shadow);
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .alert-card:hover {
+            transform: translateX(4px);
+        }
+
+        .alert-card.danger {
+            border-left-color: var(--danger);
+        }
+
+        .alert-card.success {
+            border-left-color: var(--accent);
+        }
+
+        .alert-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .alert-content h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .alert-content p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Property List */
+        .property-list {
+            padding: 1.5rem;
+            padding-bottom: 5rem;
+        }
+
+        .property-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .property-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .property-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .property-info h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .property-address {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .property-status {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-paid {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent);
+        }
+
+        .status-due {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .status-late {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .status-vacant {
+            background: rgba(100, 116, 139, 0.1);
+            color: var(--text-muted);
+        }
+
+        .property-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-value {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 480px;
+            width: 100%;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border);
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 500;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+        }
+
+        .nav-item.active {
+            color: var(--accent);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .nav-item .icon {
+            font-size: 1.5rem;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.2s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 480px;
+            border-radius: 24px 24px 0 0;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: var(--card-bg);
+            z-index: 1;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .close-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            padding: 0.5rem;
+            border-radius: 8px;
+        }
+
+        .close-btn:hover {
+            background: var(--bg);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+
+        .empty-state p {
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Rent Tracker */
+        .month-selector {
+            display: flex;
+            gap: 0.5rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+            background: var(--bg);
+        }
+
+        .month-btn {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid var(--border);
+            background: var(--card-bg);
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .month-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .rent-list {
+            padding: 1rem 1.5rem 5rem;
+        }
+
+        .rent-item {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .rent-info h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .rent-amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text);
+            font-family: 'Fraunces', serif;
+        }
+
+        .rent-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        /* Maintenance Log */
+        .maintenance-list {
+            padding: 1rem 1.5rem 5rem;
+        }
+
+        .maintenance-item {
+            background: var(--card-bg);
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow);
+        }
+
+        .maintenance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.75rem;
+        }
+
+        .maintenance-category {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: var(--bg);
+        }
+
+        .maintenance-cost {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--danger);
+        }
+
+        /* Documents */
+        .document-list {
+            padding: 1rem 1.5rem 5rem;
+        }
+
+        .document-item {
+            background: var(--card-bg);
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .doc-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--bg);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .doc-info h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .doc-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* FAB */
+        .fab {
+            position: fixed;
+            bottom: 5.5rem;
+            right: 1rem;
+            width: 60px;
+            height: 60px;
+            background: var(--accent);
+            border-radius: 50%;
+            border: none;
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .fab:hover {
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 0 12px 32px rgba(16, 185, 129, 0.5);
+        }
+
+        /* Notifications */
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--danger);
+            color: white;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.4rem;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        /* Success Message */
+        .toast {
+            position: fixed;
+            top: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            z-index: 2000;
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateX(-50%) translateY(-100%); opacity: 0; }
+            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+
+        /* Utility Classes */
+        .mt-1 { margin-top: 0.5rem; }
+        .mt-2 { margin-top: 1rem; }
+        .mb-1 { margin-bottom: 0.5rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        .text-center { text-align: center; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-1 { gap: 0.5rem; }
+        .gap-2 { gap: 1rem; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Initial dummy data
+        const initialData = {
+            user: { name: "Rajesh Kumar", phone: "+91 98765 43210" },
+            properties: [
+                {
+                    id: 1,
+                    name: "Sunshine Apartments 2BHK",
+                    address: "Koramangala, Bangalore",
+                    tenant: "Priya Sharma",
+                    tenantPhone: "+91 98765 11111",
+                    rent: 25000,
+                    dueDate: 5,
+                    status: "paid",
+                    agreementStart: "2024-06-01",
+                    agreementEnd: "2025-05-31"
+                },
+                {
+                    id: 2,
+                    name: "Green View 1BHK",
+                    address: "Indiranagar, Bangalore",
+                    tenant: "Amit Patel",
+                    tenantPhone: "+91 98765 22222",
+                    rent: 18000,
+                    dueDate: 1,
+                    status: "due",
+                    agreementStart: "2024-08-01",
+                    agreementEnd: "2025-07-31"
+                },
+                {
+                    id: 3,
+                    name: "City Center 3BHK",
+                    address: "MG Road, Bangalore",
+                    tenant: "",
+                    tenantPhone: "",
+                    rent: 35000,
+                    dueDate: 1,
+                    status: "vacant",
+                    agreementStart: "",
+                    agreementEnd: ""
+                }
+            ],
+            rentHistory: [
+                { id: 1, propertyId: 1, month: "2026-02", amount: 25000, status: "paid", paidOn: "2026-02-03" },
+                { id: 2, propertyId: 2, month: "2026-02", amount: 18000, status: "due", paidOn: "" },
+                { id: 3, propertyId: 1, month: "2026-01", amount: 25000, status: "paid", paidOn: "2026-01-02" },
+                { id: 4, propertyId: 2, month: "2026-01", amount: 18000, status: "late", paidOn: "2026-01-08" }
+            ],
+            maintenance: [
+                {
+                    id: 1,
+                    propertyId: 1,
+                    date: "2026-01-15",
+                    category: "Plumbing",
+                    cost: 2500,
+                    notes: "Fixed kitchen sink leak"
+                },
+                {
+                    id: 2,
+                    propertyId: 2,
+                    date: "2026-01-20",
+                    category: "Electrical",
+                    cost: 1800,
+                    notes: "Replaced ceiling fan"
+                }
+            ],
+            documents: [
+                {
+                    id: 1,
+                    propertyId: 1,
+                    name: "Rent Agreement - Priya Sharma.pdf",
+                    type: "Agreement",
+                    uploadDate: "2024-06-01"
+                },
+                {
+                    id: 2,
+                    propertyId: 1,
+                    name: "Aadhar Card - Priya.pdf",
+                    type: "ID",
+                    uploadDate: "2024-06-01"
+                }
+            ]
+        };
+
+        // Load data from localStorage or use initial data
+        const loadData = () => {
+            const saved = localStorage.getItem('rentease_data');
+            return saved ? JSON.parse(saved) : initialData;
+        };
+
+        const saveData = (data) => {
+            localStorage.setItem('rentease_data', JSON.stringify(data));
+        };
+
+        function App() {
+            const [isLoggedIn, setIsLoggedIn] = useState(false);
+            const [currentScreen, setCurrentScreen] = useState('dashboard');
+            const [data, setData] = useState(loadData());
+            const [showModal, setShowModal] = useState(null);
+            const [selectedProperty, setSelectedProperty] = useState(null);
+            const [toast, setToast] = useState(null);
+            const [currentMonth, setCurrentMonth] = useState('2026-02');
+
+            useEffect(() => {
+                saveData(data);
+            }, [data]);
+
+            const showToast = (message) => {
+                setToast(message);
+                setTimeout(() => setToast(null), 3000);
+            };
+
+            const addProperty = (property) => {
+                const newProperty = {
+                    ...property,
+                    id: Date.now(),
+                    status: property.tenant ? 'due' : 'vacant'
+                };
+                setData({ ...data, properties: [...data.properties, newProperty] });
+                setShowModal(null);
+                showToast('✓ Property added successfully');
+            };
+
+            const updateProperty = (id, updates) => {
+                setData({
+                    ...data,
+                    properties: data.properties.map(p => p.id === id ? { ...p, ...updates } : p)
+                });
+                setShowModal(null);
+                showToast('✓ Property updated');
+            };
+
+            const markAsPaid = (propertyId, month) => {
+                const existing = data.rentHistory.find(r => r.propertyId === propertyId && r.month === month);
+                if (existing) {
+                    setData({
+                        ...data,
+                        rentHistory: data.rentHistory.map(r =>
+                            r.propertyId === propertyId && r.month === month
+                                ? { ...r, status: 'paid', paidOn: new Date().toISOString().split('T')[0] }
+                                : r
+                        ),
+                        properties: data.properties.map(p => p.id === propertyId ? { ...p, status: 'paid' } : p)
+                    });
+                } else {
+                    const property = data.properties.find(p => p.id === propertyId);
+                    setData({
+                        ...data,
+                        rentHistory: [...data.rentHistory, {
+                            id: Date.now(),
+                            propertyId,
+                            month,
+                            amount: property.rent,
+                            status: 'paid',
+                            paidOn: new Date().toISOString().split('T')[0]
+                        }],
+                        properties: data.properties.map(p => p.id === propertyId ? { ...p, status: 'paid' } : p)
+                    });
+                }
+                showToast('✓ Rent marked as paid');
+            };
+
+            const sendReminder = (property) => {
+                const message = `Dear ${property.tenant}, your rent of ₹${property.rent.toLocaleString()} is due on ${property.dueDate}th of this month. Please pay via UPI: landlord@upi`;
+                const whatsappUrl = `https://wa.me/${property.tenantPhone.replace(/\s/g, '')}?text=${encodeURIComponent(message)}`;
+                window.open(whatsappUrl, '_blank');
+                showToast('✓ Opening WhatsApp...');
+            };
+
+            const addMaintenance = (maintenance) => {
+                setData({
+                    ...data,
+                    maintenance: [...data.maintenance, { ...maintenance, id: Date.now() }]
+                });
+                setShowModal(null);
+                showToast('✓ Maintenance entry added');
+            };
+
+            const addDocument = (doc) => {
+                setData({
+                    ...data,
+                    documents: [...data.documents, { ...doc, id: Date.now(), uploadDate: new Date().toISOString().split('T')[0] }]
+                });
+                setShowModal(null);
+                showToast('✓ Document uploaded');
+            };
+
+            const getAlerts = () => {
+                const alerts = [];
+                const today = new Date();
+                const currentDay = today.getDate();
+
+                data.properties.forEach(prop => {
+                    if (prop.tenant && prop.status === 'due' && currentDay >= prop.dueDate) {
+                        alerts.push({
+                            type: 'danger',
+                            icon: '💰',
+                            title: `Rent overdue - ${prop.name}`,
+                            desc: `₹${prop.rent.toLocaleString()} from ${prop.tenant}`
+                        });
+                    }
+
+                    if (prop.agreementEnd) {
+                        const endDate = new Date(prop.agreementEnd);
+                        const daysLeft = Math.ceil((endDate - today) / (1000 * 60 * 60 * 24));
+                        if (daysLeft <= 60 && daysLeft > 0) {
+                            alerts.push({
+                                type: 'warning',
+                                icon: '📄',
+                                title: `Agreement expiring soon - ${prop.name}`,
+                                desc: `${daysLeft} days remaining`
+                            });
+                        }
+                    }
+                });
+
+                return alerts;
+            };
+
+            if (!isLoggedIn) {
+                return <LoginScreen onLogin={() => setIsLoggedIn(true)} />;
+            }
+
+            return (
+                <div className="app">
+                    {toast && <div className="toast">{toast}</div>}
+
+                    {currentScreen === 'dashboard' && (
+                        <Dashboard
+                            data={data}
+                            alerts={getAlerts()}
+                            onNavigate={setCurrentScreen}
+                        />
+                    )}
+
+                    {currentScreen === 'properties' && (
+                        <PropertiesScreen
+                            properties={data.properties}
+                            onAdd={() => setShowModal('addProperty')}
+                            onEdit={(prop) => {
+                                setSelectedProperty(prop);
+                                setShowModal('editProperty');
+                            }}
+                        />
+                    )}
+
+                    {currentScreen === 'rent' && (
+                        <RentScreen
+                            properties={data.properties}
+                            rentHistory={data.rentHistory}
+                            currentMonth={currentMonth}
+                            onMonthChange={setCurrentMonth}
+                            onMarkPaid={markAsPaid}
+                            onSendReminder={sendReminder}
+                        />
+                    )}
+
+                    {currentScreen === 'maintenance' && (
+                        <MaintenanceScreen
+                            maintenance={data.maintenance}
+                            properties={data.properties}
+                            onAdd={() => setShowModal('addMaintenance')}
+                        />
+                    )}
+
+                    {currentScreen === 'documents' && (
+                        <DocumentsScreen
+                            documents={data.documents}
+                            properties={data.properties}
+                            onAdd={() => setShowModal('addDocument')}
+                        />
+                    )}
+
+                    <BottomNav current={currentScreen} onChange={setCurrentScreen} alerts={getAlerts().length} />
+
+                    {showModal === 'addProperty' && (
+                        <PropertyModal
+                            onClose={() => setShowModal(null)}
+                            onSave={addProperty}
+                        />
+                    )}
+
+                    {showModal === 'editProperty' && selectedProperty && (
+                        <PropertyModal
+                            property={selectedProperty}
+                            onClose={() => {
+                                setShowModal(null);
+                                setSelectedProperty(null);
+                            }}
+                            onSave={(updates) => updateProperty(selectedProperty.id, updates)}
+                        />
+                    )}
+
+                    {showModal === 'addMaintenance' && (
+                        <MaintenanceModal
+                            properties={data.properties}
+                            onClose={() => setShowModal(null)}
+                            onSave={addMaintenance}
+                        />
+                    )}
+
+                    {showModal === 'addDocument' && (
+                        <DocumentModal
+                            properties={data.properties}
+                            onClose={() => setShowModal(null)}
+                            onSave={addDocument}
+                        />
+                    )}
+                </div>
+            );
+        }
+
+        function LoginScreen({ onLogin }) {
+            const [phone, setPhone] = useState('');
+
+            return (
+                <div className="login-screen">
+                    <div className="login-content">
+                        <div className="logo">
+                            <div className="logo-icon">🏠</div>
+                            <h1>RentEase</h1>
+                            <p>Smart Landlord Management</p>
+                        </div>
+
+                        <div className="login-form">
+                            <div className="form-group">
+                                <label>Phone Number</label>
+                                <input
+                                    type="tel"
+                                    placeholder="+91 98765 43210"
+                                    value={phone}
+                                    onChange={(e) => setPhone(e.target.value)}
+                                />
+                            </div>
+                            <button className="btn btn-primary" onClick={onLogin}>
+                                Enter App →
+                            </button>
+                            <p className="text-center mt-2" style={{ fontSize: '0.85rem', color: 'rgba(0,0,0,0.5)' }}>
+                                Demo Mode - No OTP Required
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function Dashboard({ data, alerts, onNavigate }) {
+            const totalRent = data.properties.reduce((sum, p) => p.tenant ? sum + p.rent : sum, 0);
+            const pendingRent = data.properties
+                .filter(p => p.status === 'due' || p.status === 'late')
+                .reduce((sum, p) => sum + p.rent, 0);
+
+            return (
+                <div className="dashboard">
+                    <div className="greeting">
+                        <h1>Welcome back! 👋</h1>
+                        <p>Here's what's happening with your properties</p>
+                    </div>
+
+                    <div className="stats-grid">
+                        <div className="stat-card">
+                            <div className="stat-icon">🏠</div>
+                            <div className="stat-value">{data.properties.length}</div>
+                            <div className="stat-label">Total Properties</div>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-icon">👥</div>
+                            <div className="stat-value">{data.properties.filter(p => p.tenant).length}</div>
+                            <div className="stat-label">Active Tenants</div>
+                        </div>
+                        <div className="stat-card" onClick={() => onNavigate('rent')} style={{ cursor: 'pointer' }}>
+                            <div className="stat-icon">💰</div>
+                            <div className="stat-value">₹{(totalRent / 1000).toFixed(0)}k</div>
+                            <div className="stat-label">Monthly Rent</div>
+                        </div>
+                        <div className="stat-card" onClick={() => onNavigate('rent')} style={{ cursor: 'pointer' }}>
+                            <div className="stat-icon">⏰</div>
+                            <div className="stat-value">₹{(pendingRent / 1000).toFixed(0)}k</div>
+                            <div className="stat-label">Pending Rent</div>
+                        </div>
+                    </div>
+
+                    <div className="alerts-section">
+                        <div className="section-header">
+                            <h3 className="section-title">Action Required</h3>
+                        </div>
+
+                        {alerts.length === 0 ? (
+                            <div className="alert-card success">
+                                <div className="alert-icon">✅</div>
+                                <div className="alert-content">
+                                    <h4>All good!</h4>
+                                    <p>No pending actions</p>
+                                </div>
+                            </div>
+                        ) : (
+                            alerts.map((alert, idx) => (
+                                <div key={idx} className={`alert-card ${alert.type}`} onClick={() => onNavigate('rent')}>
+                                    <div className="alert-icon">{alert.icon}</div>
+                                    <div className="alert-content">
+                                        <h4>{alert.title}</h4>
+                                        <p>{alert.desc}</p>
+                                    </div>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        function PropertiesScreen({ properties, onAdd, onEdit }) {
+            return (
+                <>
+                    <div className="header">
+                        <div className="header-content">
+                            <h2>My Properties</h2>
+                        </div>
+                    </div>
+
+                    {properties.length === 0 ? (
+                        <div className="empty-state">
+                            <div className="empty-icon">🏠</div>
+                            <h3>No properties yet</h3>
+                            <p>Add your first property to get started</p>
+                            <button className="btn btn-primary" onClick={onAdd}>
+                                + Add Property
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="property-list">
+                            {properties.map(property => (
+                                <div key={property.id} className="property-card" onClick={() => onEdit(property)}>
+                                    <div className="property-header">
+                                        <div className="property-info">
+                                            <h3>{property.name}</h3>
+                                            <div className="property-address">📍 {property.address}</div>
+                                        </div>
+                                        <div className={`property-status status-${property.status}`}>
+                                            {property.status === 'paid' && '✓ Paid'}
+                                            {property.status === 'due' && '⏰ Due'}
+                                            {property.status === 'late' && '⚠️ Late'}
+                                            {property.status === 'vacant' && '🔓 Vacant'}
+                                        </div>
+                                    </div>
+
+                                    <div className="property-details">
+                                        <div className="detail-item">
+                                            <div className="detail-label">Tenant</div>
+                                            <div className="detail-value">{property.tenant || 'No tenant'}</div>
+                                        </div>
+                                        <div className="detail-item">
+                                            <div className="detail-label">Monthly Rent</div>
+                                            <div className="detail-value">₹{property.rent.toLocaleString()}</div>
+                                        </div>
+                                        <div className="detail-item">
+                                            <div className="detail-label">Due Date</div>
+                                            <div className="detail-value">{property.dueDate}th of month</div>
+                                        </div>
+                                        {property.agreementEnd && (
+                                            <div className="detail-item">
+                                                <div className="detail-label">Agreement Ends</div>
+                                                <div className="detail-value">{new Date(property.agreementEnd).toLocaleDateString('en-IN')}</div>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    <button className="fab" onClick={onAdd}>+</button>
+                </>
+            );
+        }
+
+        function RentScreen({ properties, rentHistory, currentMonth, onMonthChange, onMarkPaid, onSendReminder }) {
+            const months = ['2026-02', '2026-01', '2025-12', '2025-11'];
+
+            return (
+                <>
+                    <div className="header">
+                        <div className="header-content">
+                            <h2>Rent Tracker</h2>
+                        </div>
+                    </div>
+
+                    <div className="month-selector">
+                        {months.map(month => (
+                            <button
+                                key={month}
+                                className={`month-btn ${currentMonth === month ? 'active' : ''}`}
+                                onClick={() => onMonthChange(month)}
+                            >
+                                {new Date(month + '-01').toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="rent-list">
+                        {properties.filter(p => p.tenant).map(property => {
+                            const record = rentHistory.find(r => r.propertyId === property.id && r.month === currentMonth);
+                            const status = record?.status || 'due';
+
+                            return (
+                                <div key={property.id} className="rent-item">
+                                    <div className="rent-info">
+                                        <h4>{property.name}</h4>
+                                        <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{property.tenant}</p>
+                                        <div className="rent-amount">₹{property.rent.toLocaleString()}</div>
+                                        <div className={`property-status status-${status}`} style={{ marginTop: '0.5rem', display: 'inline-block' }}>
+                                            {status === 'paid' && '✓ Paid'}
+                                            {status === 'due' && '⏰ Due'}
+                                            {status === 'late' && '⚠️ Late'}
+                                        </div>
+                                    </div>
+
+                                    <div className="rent-actions">
+                                        {status !== 'paid' && (
+                                            <>
+                                                <button
+                                                    className="btn btn-primary btn-sm"
+                                                    onClick={() => onMarkPaid(property.id, currentMonth)}
+                                                >
+                                                    ✓ Mark Paid
+                                                </button>
+                                                <button
+                                                    className="btn btn-secondary btn-sm"
+                                                    onClick={() => onSendReminder(property)}
+                                                >
+                                                    💬 Remind
+                                                </button>
+                                            </>
+                                        )}
+                                        {status === 'paid' && record?.paidOn && (
+                                            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                                                Paid on {new Date(record.paidOn).toLocaleDateString('en-IN')}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            );
+                        })}
+
+                        {properties.filter(p => p.tenant).length === 0 && (
+                            <div className="empty-state">
+                                <div className="empty-icon">💰</div>
+                                <h3>No tenants yet</h3>
+                                <p>Add tenants to your properties to track rent</p>
+                            </div>
+                        )}
+                    </div>
+                </>
+            );
+        }
+
+        function MaintenanceScreen({ maintenance, properties, onAdd }) {
+            return (
+                <>
+                    <div className="header">
+                        <div className="header-content">
+                            <h2>Maintenance Log</h2>
+                        </div>
+                    </div>
+
+                    <div className="maintenance-list">
+                        {maintenance.length === 0 ? (
+                            <div className="empty-state">
+                                <div className="empty-icon">🔧</div>
+                                <h3>No maintenance records</h3>
+                                <p>Track repairs and maintenance expenses</p>
+                                <button className="btn btn-primary" onClick={onAdd}>
+                                    + Add Entry
+                                </button>
+                            </div>
+                        ) : (
+                            maintenance.map(item => {
+                                const property = properties.find(p => p.id === item.propertyId);
+                                return (
+                                    <div key={item.id} className="maintenance-item">
+                                        <div className="maintenance-header">
+                                            <div>
+                                                <div className="maintenance-category">{item.category}</div>
+                                                <h4 style={{ marginTop: '0.5rem' }}>{property?.name}</h4>
+                                                <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
+                                                    {new Date(item.date).toLocaleDateString('en-IN')}
+                                                </p>
+                                            </div>
+                                            <div className="maintenance-cost">₹{item.cost.toLocaleString()}</div>
+                                        </div>
+                                        <p style={{ fontSize: '0.9rem', marginTop: '0.75rem' }}>{item.notes}</p>
+                                    </div>
+                                );
+                            })
+                        )}
+                    </div>
+
+                    <button className="fab" onClick={onAdd}>+</button>
+                </>
+            );
+        }
+
+        function DocumentsScreen({ documents, properties, onAdd }) {
+            return (
+                <>
+                    <div className="header">
+                        <div className="header-content">
+                            <h2>Documents</h2>
+                        </div>
+                    </div>
+
+                    <div className="document-list">
+                        {documents.length === 0 ? (
+                            <div className="empty-state">
+                                <div className="empty-icon">📄</div>
+                                <h3>No documents uploaded</h3>
+                                <p>Store agreements, IDs, and bills</p>
+                                <button className="btn btn-primary" onClick={onAdd}>
+                                    + Upload Document
+                                </button>
+                            </div>
+                        ) : (
+                            documents.map(doc => {
+                                const property = properties.find(p => p.id === doc.propertyId);
+                                return (
+                                    <div key={doc.id} className="document-item">
+                                        <div className="doc-icon">📄</div>
+                                        <div className="doc-info" style={{ flex: 1 }}>
+                                            <h4>{doc.name}</h4>
+                                            <div className="doc-meta">
+                                                {property?.name} • {doc.type} • {new Date(doc.uploadDate).toLocaleDateString('en-IN')}
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })
+                        )}
+                    </div>
+
+                    <button className="fab" onClick={onAdd}>+</button>
+                </>
+            );
+        }
+
+        function BottomNav({ current, onChange, alerts }) {
+            return (
+                <div className="bottom-nav">
+                    <button className={`nav-item ${current === 'dashboard' ? 'active' : ''}`} onClick={() => onChange('dashboard')}>
+                        <div className="icon" style={{ position: 'relative' }}>
+                            🏠
+                            {alerts > 0 && <span className="notification-badge">{alerts}</span>}
+                        </div>
+                        <span>Home</span>
+                    </button>
+                    <button className={`nav-item ${current === 'properties' ? 'active' : ''}`} onClick={() => onChange('properties')}>
+                        <div className="icon">🏢</div>
+                        <span>Properties</span>
+                    </button>
+                    <button className={`nav-item ${current === 'rent' ? 'active' : ''}`} onClick={() => onChange('rent')}>
+                        <div className="icon">💰</div>
+                        <span>Rent</span>
+                    </button>
+                    <button className={`nav-item ${current === 'maintenance' ? 'active' : ''}`} onClick={() => onChange('maintenance')}>
+                        <div className="icon">🔧</div>
+                        <span>Maintenance</span>
+                    </button>
+                    <button className={`nav-item ${current === 'documents' ? 'active' : ''}`} onClick={() => onChange('documents')}>
+                        <div className="icon">📄</div>
+                        <span>Docs</span>
+                    </button>
+                </div>
+            );
+        }
+
+        function PropertyModal({ property, onClose, onSave }) {
+            const [formData, setFormData] = useState(property || {
+                name: '',
+                address: '',
+                tenant: '',
+                tenantPhone: '',
+                rent: '',
+                dueDate: 1,
+                agreementStart: '',
+                agreementEnd: ''
+            });
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                onSave({
+                    ...formData,
+                    rent: parseInt(formData.rent)
+                });
+            };
+
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal" onClick={e => e.stopPropagation()}>
+                        <div className="modal-header">
+                            <h3>{property ? 'Edit Property' : 'Add Property'}</h3>
+                            <button className="close-btn" onClick={onClose}>✕</button>
+                        </div>
+                        <div className="modal-body">
+                            <form onSubmit={handleSubmit}>
+                                <div className="form-group">
+                                    <label>Property Name *</label>
+                                    <input
+                                        type="text"
+                                        required
+                                        value={formData.name}
+                                        onChange={e => setFormData({ ...formData, name: e.target.value })}
+                                        placeholder="e.g., Sunshine Apartments 2BHK"
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Address *</label>
+                                    <input
+                                        type="text"
+                                        required
+                                        value={formData.address}
+                                        onChange={e => setFormData({ ...formData, address: e.target.value })}
+                                        placeholder="e.g., Koramangala, Bangalore"
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Tenant Name</label>
+                                    <input
+                                        type="text"
+                                        value={formData.tenant}
+                                        onChange={e => setFormData({ ...formData, tenant: e.target.value })}
+                                        placeholder="Leave empty if vacant"
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Tenant Phone</label>
+                                    <input
+                                        type="tel"
+                                        value={formData.tenantPhone}
+                                        onChange={e => setFormData({ ...formData, tenantPhone: e.target.value })}
+                                        placeholder="+91 98765 43210"
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Monthly Rent (₹) *</label>
+                                    <input
+                                        type="number"
+                                        required
+                                        value={formData.rent}
+                                        onChange={e => setFormData({ ...formData, rent: e.target.value })}
+                                        placeholder="25000"
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Rent Due Date *</label>
+                                    <input
+                                        type="number"
+                                        required
+                                        min="1"
+                                        max="31"
+                                        value={formData.dueDate}
+                                        onChange={e => setFormData({ ...formData, dueDate: parseInt(e.target.value) })}
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Agreement Start Date</label>
+                                    <input
+                                        type="date"
+                                        value={formData.agreementStart}
+                                        onChange={e => setFormData({ ...formData, agreementStart: e.target.value })}
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Agreement End Date</label>
+                                    <input
+                                        type="date"
+                                        value={formData.agreementEnd}
+                                        onChange={e => setFormData({ ...formData, agreementEnd: e.target.value })}
+                                    />
+                                </div>
+
+                                <button type="submit" className="btn btn-primary" style={{ marginTop: '1rem' }}>
+                                    {property ? 'Update Property' : 'Add Property'}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function MaintenanceModal({ properties, onClose, onSave }) {
+            const [formData, setFormData] = useState({
+                propertyId: properties[0]?.id || '',
+                date: new Date().toISOString().split('T')[0],
+                category: 'Plumbing',
+                cost: '',
+                notes: ''
+            });
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                onSave({
+                    ...formData,
+                    cost: parseInt(formData.cost)
+                });
+            };
+
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal" onClick={e => e.stopPropagation()}>
+                        <div className="modal-header">
+                            <h3>Add Maintenance Entry</h3>
+                            <button className="close-btn" onClick={onClose}>✕</button>
+                        </div>
+                        <div className="modal-body">
+                            <form onSubmit={handleSubmit}>
+                                <div className="form-group">
+                                    <label>Property *</label>
+                                    <select
+                                        required
+                                        value={formData.propertyId}
+                                        onChange={e => setFormData({ ...formData, propertyId: parseInt(e.target.value) })}
+                                        style={{
+                                            width: '100%',
+                                            padding: '1rem',
+                                            border: '2px solid var(--border)',
+                                            borderRadius: '12px',
+                                            fontSize: '1rem',
+                                            fontFamily: 'inherit'
+                                        }}
+                                    >
+                                        {properties.map(p => (
+                                            <option key={p.id} value={p.id}>{p.name}</option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Date *</label>
+                                    <input
+                                        type="date"
+                                        required
+                                        value={formData.date}
+                                        onChange={e => setFormData({ ...formData, date: e.target.value })}
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Category *</label>
+                                    <select
+                                        required
+                                        value={formData.category}
+                                        onChange={e => setFormData({ ...formData, category: e.target.value })}
+                                        style={{
+                                            width: '100%',
+                                            padding: '1rem',
+                                            border: '2px solid var(--border)',
+                                            borderRadius: '12px',
+                                            fontSize: '1rem',
+                                            fontFamily: 'inherit'
+                                        }}
+                                    >
+                                        <option>Plumbing</option>
+                                        <option>Electrical</option>
+                                        <option>Painting</option>
+                                        <option>Cleaning</option>
+                                        <option>Pest Control</option>
+                                        <option>Other</option>
+                                    </select>
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Cost (₹) *</label>
+                                    <input
+                                        type="number"
+                                        required
+                                        value={formData.cost}
+                                        onChange={e => setFormData({ ...formData, cost: e.target.value })}
+                                        placeholder="2500"
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Notes</label>
+                                    <input
+                                        type="text"
+                                        value={formData.notes}
+                                        onChange={e => setFormData({ ...formData, notes: e.target.value })}
+                                        placeholder="e.g., Fixed kitchen sink leak"
+                                    />
+                                </div>
+
+                                <button type="submit" className="btn btn-primary" style={{ marginTop: '1rem' }}>
+                                    Add Entry
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function DocumentModal({ properties, onClose, onSave }) {
+            const [formData, setFormData] = useState({
+                propertyId: properties[0]?.id || '',
+                name: '',
+                type: 'Agreement'
+            });
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                onSave(formData);
+            };
+
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal" onClick={e => e.stopPropagation()}>
+                        <div className="modal-header">
+                            <h3>Upload Document</h3>
+                            <button className="close-btn" onClick={onClose}>✕</button>
+                        </div>
+                        <div className="modal-body">
+                            <form onSubmit={handleSubmit}>
+                                <div className="form-group">
+                                    <label>Property *</label>
+                                    <select
+                                        required
+                                        value={formData.propertyId}
+                                        onChange={e => setFormData({ ...formData, propertyId: parseInt(e.target.value) })}
+                                        style={{
+                                            width: '100%',
+                                            padding: '1rem',
+                                            border: '2px solid var(--border)',
+                                            borderRadius: '12px',
+                                            fontSize: '1rem',
+                                            fontFamily: 'inherit'
+                                        }}
+                                    >
+                                        {properties.map(p => (
+                                            <option key={p.id} value={p.id}>{p.name}</option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Document Type *</label>
+                                    <select
+                                        required
+                                        value={formData.type}
+                                        onChange={e => setFormData({ ...formData, type: e.target.value })}
+                                        style={{
+                                            width: '100%',
+                                            padding: '1rem',
+                                            border: '2px solid var(--border)',
+                                            borderRadius: '12px',
+                                            fontSize: '1rem',
+                                            fontFamily: 'inherit'
+                                        }}
+                                    >
+                                        <option>Agreement</option>
+                                        <option>ID Proof</option>
+                                        <option>Bill</option>
+                                        <option>Other</option>
+                                    </select>
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Document Name *</label>
+                                    <input
+                                        type="text"
+                                        required
+                                        value={formData.name}
+                                        onChange={e => setFormData({ ...formData, name: e.target.value })}
+                                        placeholder="e.g., Rent Agreement - Priya Sharma.pdf"
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Upload File (Demo)</label>
+                                    <input
+                                        type="file"
+                                        style={{
+                                            width: '100%',
+                                            padding: '1rem',
+                                            border: '2px solid var(--border)',
+                                            borderRadius: '12px',
+                                            fontSize: '1rem'
+                                        }}
+                                    />
+                                    <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
+                                        File upload is simulated in this demo
+                                    </p>
+                                </div>
+
+                                <button type="submit" className="btn btn-primary" style={{ marginTop: '1rem' }}>
+                                    Upload Document
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
